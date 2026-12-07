@@ -2,56 +2,337 @@
 <html lang="zh-Hans">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="referrer" content="no-referrer">
   <title>地瓜猫阅读室 · Potato Cat Reader</title>
   <style>
-    :root { color-scheme: light dark; }
-    * { box-sizing: border-box; }
-    body {
+    :root {
+      --bg: #14100d;
+      --bg-glow: radial-gradient(circle at 50% 34%, rgba(196, 138, 66, 0.18), rgba(20, 16, 13, 0) 68%);
+      --surface: rgba(32, 25, 20, 0.86);
+      --border: rgba(226, 192, 132, 0.2);
+      --border-strong: rgba(236, 201, 134, 0.72);
+      --text: #f3eadc;
+      --text-muted: #b7a892;
+      --gold: #e6c27a;
+      --gold-soft: rgba(230, 194, 122, 0.16);
+      --font-serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
       margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      background-image: var(--bg-glow);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
       min-height: 100vh;
+      min-height: 100dvh;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 18px 36px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px;
-      background: #faf8f4;
-      color: #26231f;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+      gap: 20px;
     }
-    @media (prefers-color-scheme: dark) {
-      body { background: #14171c; color: #d2d7e0; }
-      .card { background: #1b1f27; border-color: #2c3340; }
-      p { color: #8e97a8; }
-    }
-    .card {
-      max-width: 420px;
-      width: 100%;
-      padding: 36px 28px;
-      border-radius: 16px;
-      border: 1px solid #e5dfd3;
-      background: #ffffff;
+
+    .hero-header {
       text-align: center;
     }
-    h1 {
-      margin: 0 0 12px;
-      font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
-      font-size: 24px;
-      font-weight: 600;
+
+    .brand-eyebrow {
+      margin: 0 0 6px;
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.9;
     }
-    p {
+
+    .brand-title {
+      margin: 0 0 6px;
+      font-family: var(--font-serif);
+      font-size: clamp(24px, 3.6vw, 34px);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--text);
+    }
+
+    .brand-sub {
       margin: 0;
       font-size: 14px;
-      line-height: 1.75;
-      color: #6f685d;
+      color: var(--text-muted);
+    }
+
+    /* 交互式书架画框 */
+    .shelf-stage {
+      position: relative;
+      width: 100%;
+      max-width: 980px;
+      aspect-ratio: 3 / 2;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow:
+        0 26px 64px rgba(0, 0, 0, 0.62),
+        0 0 0 1px rgba(255, 232, 188, 0.06) inset;
+      background: #1e1610;
+    }
+
+    .shelf-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* 精准覆盖画布中央《源码江湖》书封的可点击热区 */
+    .book-hotspot {
+      position: absolute;
+      left: 37.5%;
+      top: 25.4%;
+      width: 24.0%;
+      height: 41.2%;
+      border-radius: 6px;
+      text-decoration: none;
+      cursor: pointer;
+      outline: none;
+      border: 1.5px solid rgba(236, 201, 134, 0.34);
+      box-shadow:
+        0 0 22px rgba(230, 186, 98, 0.16),
+        inset 0 0 14px rgba(230, 186, 98, 0.08);
+      transition:
+        border-color 0.24s ease,
+        box-shadow 0.24s ease,
+        transform 0.24s ease;
+      animation: book-breathe 3.6s ease-in-out infinite;
+    }
+
+    @keyframes book-breathe {
+      0%, 100% {
+        border-color: rgba(236, 201, 134, 0.28);
+        box-shadow: 0 0 18px rgba(230, 186, 98, 0.12), inset 0 0 10px rgba(230, 186, 98, 0.06);
+      }
+      50% {
+        border-color: rgba(244, 212, 146, 0.68);
+        box-shadow: 0 0 28px rgba(236, 190, 98, 0.32), inset 0 0 16px rgba(244, 212, 146, 0.12);
+      }
+    }
+
+    .book-hotspot:hover,
+    .book-hotspot:focus-visible {
+      animation: none;
+      border-color: rgba(248, 222, 164, 0.95);
+      box-shadow:
+        0 0 0 2px rgba(248, 222, 164, 0.35),
+        0 0 42px rgba(240, 194, 102, 0.55),
+        inset 0 0 20px rgba(255, 232, 178, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .hotspot-tip {
+      position: absolute;
+      left: 50%;
+      bottom: -44px;
+      transform: translateX(-50%) translateY(4px);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(22, 17, 13, 0.92);
+      border: 1px solid var(--border-strong);
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.52);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .book-hotspot:hover .hotspot-tip,
+    .book-hotspot:focus-visible .hotspot-tip {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (hover: none) {
+      .hotspot-tip {
+        opacity: 0.95;
+        transform: translateX(-50%) translateY(0);
+        bottom: -36px;
+        padding: 5px 11px;
+        font-size: 11.5px;
+      }
+    }
+
+    /* 书架下方扩展书单栏（便于触屏点击及未来新增更多作品） */
+    .shelf-bar {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .book-card {
+      flex: 1 1 280px;
+      max-width: 440px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.18s ease;
+    }
+
+    a.book-card:hover,
+    a.book-card:focus-visible {
+      outline: none;
+      border-color: var(--border-strong);
+      background: rgba(42, 33, 25, 0.95);
+      transform: translateY(-1px);
+    }
+
+    .book-card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .book-card-title {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0.04em;
+    }
+
+    .book-card-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .book-card-cta {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(230, 194, 122, 0.35);
+      color: var(--gold);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .book-card-soon {
+      opacity: 0.56;
+      border-style: dashed;
+      cursor: default;
+    }
+
+    .page-footer {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+      opacity: 0.72;
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        padding: 20px 12px 28px;
+        gap: 16px;
+      }
+      .shelf-stage {
+        border-radius: 12px;
+      }
+      .book-card {
+        padding: 12px 14px;
+      }
     }
   </style>
 </head>
 <body>
-  <main class="card">
-    <h1>地瓜猫阅读室</h1>
-    <p>本站点仅用于受邀内部试读。<br>请使用作者分享的具体作品链接与口令访问。</p>
-  </main>
+  <div class="page">
+    <header class="hero-header">
+      <p class="brand-eyebrow">Potato Cat Reader</p>
+      <h1 class="brand-title">地瓜猫阅读室</h1>
+      <p class="brand-sub">点击书架上的书封，凭作者提供的阅读口令解锁正文</p>
+    </header>
+
+    <main class="shelf-stage" aria-label="地瓜猫书架">
+      <img
+        class="shelf-img"
+        src="assets/bookshelf.jpg"
+        width="1536"
+        height="1024"
+        alt="核桃木书架，中央陈列着精装小说《源码江湖》"
+        decoding="async"
+      >
+      <a
+        class="book-hotspot"
+        href="novel-code-world/"
+        aria-label="进入《源码江湖》加密阅读页"
+      >
+        <span class="hotspot-tip">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="11" width="16" height="10" rx="2.5"/>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+          </svg>
+          进入《源码江湖》→
+        </span>
+      </a>
+    </main>
+
+    <section class="shelf-bar" aria-label="在架作品">
+      <a class="book-card" href="novel-code-world/">
+        <div class="book-card-info">
+          <span class="book-card-title">《源码江湖》</span>
+          <span class="book-card-meta">玄序武侠 × 系统源码 · 凭口令解锁内部试读</span>
+        </div>
+        <span class="book-card-cta">解锁阅读 →</span>
+      </a>
+
+      <div class="book-card book-card-soon" aria-hidden="true">
+        <div class="book-card-info">
+          <span class="book-card-title">更多新作</span>
+          <span class="book-card-meta">书架虚位以待，后续作品将陆续上架</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      地瓜猫工作室 · 所有书目正文均采用 AES-256-GCM 端到端加密，仅限受邀试读
+    </footer>
+  </div>
 </body>
 </html>

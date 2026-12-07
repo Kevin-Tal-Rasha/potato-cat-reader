@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-Hans" data-theme="day" data-font="serif">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>源码江湖 · 内部试读</title>
+  <link rel="stylesheet" href="style.css?v=17a91fd8dd">
+</head>
+<body data-book-slug="novel-code-world" data-book-title="源码江湖" data-data-hash="35cb829b5e">
+  <!-- 密码解锁屏（未输入正确口令前，页面不含任何章节目录与正文信息） -->
+  <main id="lock-screen" class="lock-screen">
+    <section class="lock-card" aria-labelledby="lock-title">
+      <div class="lock-emblem" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="7" y="7" width="34" height="34" rx="7" opacity="0.28"/>
+          <path d="M18 22v-3.5a6 6 0 0 1 12 0V22" stroke-linecap="round"/>
+          <rect x="14" y="22" width="20" height="14" rx="3.5"/>
+          <circle cx="24" cy="28.5" r="1.7" fill="currentColor" stroke="none"/>
+          <path d="M24 30v2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <p class="lock-badge">内部试读</p>
+      <h1 id="lock-title" class="lock-title">《源码江湖》</h1>
+      <p class="lock-desc">请输入作者提供的阅读口令以解密正文内容</p>
+
+      <form id="unlock-form" class="lock-form" novalidate>
+        <div class="input-wrap">
+          <input
+            id="passphrase-input"
+            type="password"
+            name="passphrase"
+            placeholder="输入阅读口令"
+            autocomplete="current-password"
+            spellcheck="false"
+            required
+          >
+          <button
+            id="toggle-visibility"
+            type="button"
+            class="icon-btn eye-btn"
+            aria-label="显示或隐藏口令"
+            title="显示/隐藏口令"
+          >
+            <svg id="eye-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+
+        <label class="remember-row">
+          <input id="remember-checkbox" type="checkbox" checked>
+          <span>在此设备记住口令（可随时一键锁定清除）</span>
+        </label>
+
+        <button id="unlock-btn" type="submit" class="primary-btn">
+          <span class="btn-label">解锁阅读</span>
+        </button>
+
+        <p id="lock-status" class="lock-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <footer class="lock-footer">
+        目录与正文采用 AES-256-GCM 端到端加密，仅在当前浏览器本地解密
+      </footer>
+    </section>
+  </main>
+
+  <!-- 阅读主界面（解锁后挂载并显示） -->
+  <div id="reader-shell" class="reader-shell" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <button id="toc-toggle-btn" type="button" class="tool-btn" aria-label="打开或收起目录" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M4 6h16M4 12h16M4 18h11"/>
+            </svg>
+            <span class="tool-label">目录</span>
+          </button>
+        </div>
+
+        <button id="topbar-title-btn" type="button" class="topbar-title" title="回到本章顶部">
+          <span id="topbar-chapter-title">源码江湖</span>
+        </button>
+
+        <div class="topbar-right">
+          <button id="settings-toggle-btn" type="button" class="tool-btn" aria-label="阅读设置" aria-expanded="false">
+            <span class="aa-glyph">Aa</span>
+          </button>
+          <button id="lock-now-btn" type="button" class="tool-btn lock-out-btn" aria-label="锁定并退出" title="锁定并清除本地记住的口令">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="11" width="16" height="10" rx="2.5"/>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+            </svg>
+            <span class="tool-label">锁定</span>
+          </button>
+        </div>
+      </div>
+      <div class="reading-progress-track" aria-hidden="true">
+        <div id="reading-progress-bar" class="reading-progress-bar"></div>
+      </div>
+    </header>
+
+    <!-- 阅读外观设置弹层 -->
+    <aside id="settings-panel" class="settings-panel" hidden aria-label="阅读设置">
+      <div class="setting-group">
+        <span class="setting-label">阅读主题</span>
+        <div class="theme-pills" role="radiogroup" aria-label="主题选择">
+          <button type="button" class="pill-btn" data-set-theme="day">素纸</button>
+          <button type="button" class="pill-btn" data-set-theme="sepia">羊皮</button>
+          <button type="button" class="pill-btn" data-set-theme="dark">墨玉</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">正文字体</span>
+        <div class="theme-pills" role="radiogroup" aria-label="字体选择">
+          <button type="button" class="pill-btn" data-set-font="serif">宋体</button>
+          <button type="button" class="pill-btn" data-set-font="sans">黑体</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">字号</span>
+        <div class="stepper-row">
+          <button id="font-dec-btn" type="button" class="step-btn" aria-label="减小字号">A-</button>
+          <span id="font-size-val" class="step-val">18px</span>
+          <button id="font-inc-btn" type="button" class="step-btn" aria-label="增大字号">A+</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">行距</span>
+        <div class="theme-pills" role="radiogroup" aria-label="行距选择">
+          <button type="button" class="pill-btn" data-set-leading="1.75">紧凑</button>
+          <button type="button" class="pill-btn" data-set-leading="1.95">舒适</button>
+          <button type="button" class="pill-btn" data-set-leading="2.18">宽松</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 遮罩层 -->
+    <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+
+    <div class="reader-layout">
+      <!-- 章节目录侧栏 / 抽屉 -->
+      <nav id="toc-drawer" class="toc-drawer" aria-label="章节目录">
+        <div class="toc-header">
+          <div>
+            <h2 id="toc-book-title" class="toc-book-title">《源码江湖》</h2>
+            <p id="toc-meta" class="toc-meta"></p>
+          </div>
+          <button id="toc-close-btn" type="button" class="icon-btn toc-close-btn" aria-label="关闭目录">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M6 6l12 12M18 6 6 18"/>
+            </svg>
+          </button>
+        </div>
+        <div id="toc-list" class="toc-list"></div>
+      </nav>
+
+      <!-- 正文阅读区 -->
+      <main id="reader-main" class="reader-main">
+        <article id="chapter-article" class="chapter-article">
+          <header class="chapter-header">
+            <p id="chapter-volume" class="chapter-volume"></p>
+            <h1 id="chapter-title" class="chapter-title"></h1>
+            <p id="chapter-meta" class="chapter-meta"></p>
+          </header>
+          <div id="chapter-body" class="chapter-body"></div>
+        </article>
+
+        <nav class="chapter-pager" aria-label="章节翻页">
+          <button id="prev-chapter-btn" type="button" class="pager-btn pager-prev">
+            <span class="pager-dir">← 上一章</span>
+            <span id="prev-chapter-label" class="pager-title"></span>
+          </button>
+          <button id="pager-toc-btn" type="button" class="pager-btn pager-center">目录</button>
+          <button id="next-chapter-btn" type="button" class="pager-btn pager-next">
+            <span class="pager-dir">下一章 →</span>
+            <span id="next-chapter-label" class="pager-title"></span>
+          </button>
+        </nav>
+
+        <footer class="reader-footer">
+          <span id="footer-updated"></span> · 仅限受邀内部试读，请勿外传
+        </footer>
+      </main>
+    </div>
+
+    <button id="scroll-top-btn" type="button" class="scroll-top-btn" aria-label="回到顶部" hidden>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m18 15-6-6-6 6"/>
+      </svg>
+    </button>
+  </div>
+
+  <script type="module" src="app.js?v=82bfee08e3"></script>
+</body>
+</html>

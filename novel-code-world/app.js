@@ -18,20 +18,20 @@ const DEFAULT_PREFS = {
 };
 
 const LANG_META = {
-  cpp: { label: 'C++', badge: '武序译文' },
-  c: { label: 'C', badge: '武序译文' },
-  java: { label: 'Java', badge: '武序译文' },
-  haskell: { label: 'Haskell', badge: '武序译文' },
-  hs: { label: 'Haskell', badge: '武序译文' },
-  python: { label: 'Python', badge: '武序译文' },
-  py: { label: 'Python', badge: '武序译文' },
-  erlang: { label: 'Erlang', badge: '武序译文' },
-  erl: { label: 'Erlang', badge: '武序译文' },
-  rust: { label: 'Rust', badge: '武序译文' },
-  rs: { label: 'Rust', badge: '武序译文' },
-  go: { label: 'Go', badge: '武序译文' },
-  cobol: { label: 'COBOL', badge: '武序译文' },
-  cob: { label: 'COBOL', badge: '武序译文' },
+  cpp: { label: 'C++' },
+  c: { label: 'C' },
+  java: { label: 'Java' },
+  haskell: { label: 'Haskell' },
+  hs: { label: 'Haskell' },
+  python: { label: 'Python' },
+  py: { label: 'Python' },
+  erlang: { label: 'Erlang' },
+  erl: { label: 'Erlang' },
+  rust: { label: 'Rust' },
+  rs: { label: 'Rust' },
+  go: { label: 'Go' },
+  cobol: { label: 'COBOL' },
+  cob: { label: 'COBOL' },
 };
 
 const LANG_KEYWORDS = {
@@ -595,7 +595,6 @@ function createCodeCard(block) {
 
   const meta = LANG_META[block.lang] || {
     label: block.lang ? block.lang.toUpperCase() : 'CODE',
-    badge: '武序译文',
   };
 
   const langTag = document.createElement('span');
@@ -604,10 +603,13 @@ function createCodeCard(block) {
   const pill = document.createElement('span');
   pill.className = 'code-lang-pill';
   pill.textContent = meta.label;
+  langTag.append(pill);
 
-  const sub = document.createElement('span');
-  sub.textContent = meta.badge;
-  langTag.append(pill, sub);
+  if (meta.badge) {
+    const sub = document.createElement('span');
+    sub.textContent = meta.badge;
+    langTag.append(sub);
+  }
 
   const copyBtn = document.createElement('button');
   copyBtn.type = 'button';
